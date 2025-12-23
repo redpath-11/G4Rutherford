@@ -1,0 +1,73 @@
+#
+#
+#
+/control/verbose 2
+/run/verbose 2
+/tracking/verbose 0
+#
+# --> Setup
+#
+/testem/det/setNbOfAbsor  1
+/testem/det/setAbsor   1  G4_Au 0.003 mm # target
+/testem/det/setSizeYZ  5 cm
+#
+# --> Physics
+#
+/testem/phys/addPhysics  rutherford
+#/run/numberOfThreads 1
+#
+# --> Initialization
+#
+/run/initialize
+#/control/execute vis.mac
+#
+# Use this open statement to create an OpenGL view:
+/vis/open OGL 600x600-0+0
+#
+# -> Kinematics
+/testem/gun/setDefault
+/gun/particle ion
+# Alpha
+/control/alias  A_HI    4
+/control/alias  Z_HI    2
+/control/alias  Q_HI    2
+/control/alias  KE_u    1.35189
+/control/alias  KE_HI   5.40753 # {KE_u}*{A_HI}
+/gun/ion {Z_HI} {A_HI} {Q_HI}
+/gun/energy {KE_HI} MeV
+#
+# --> Histograms
+#
+/analysis/setFileName g4ruth.root
+#
+#
+/analysis/h1/set 0 200 0. 5.  MeV       #edep in detecor
+/analysis/h1/set 1 360 0. 180. degree   #angular distribution from detector
+#
+/testem/applyAutomaticStepMax true
+#
+#
+# Disable auto refresh and quieten vis messages whilst scene and
+# trajectories are established:
+/vis/viewer/set/autoRefresh false
+/vis/verbose errors
+#/run/printProgress 1000
+#/run/beamOn 10000
+#
+# Draw geometry:
+/vis/drawVolume
+#
+# Draw coordinate axes:
+/vis/scene/add/axes -7.5 0 -4 2. cm auto true
+#
+# Draw smooth trajectories at end of event, showing trajectory points
+# as markers 2 pixels wide:
+/vis/scene/add/trajectories smooth
+/vis/modeling/trajectories/create/drawByCharge
+/vis/modeling/trajectories/drawByCharge-0/default/setDrawStepPts true
+/vis/modeling/trajectories/drawByCharge-0/default/setStepPtsSize 1
+# (if too many tracks cause core dump => /tracking/storeTrajectory 0)
+#
+# To superimpose all of the events from a given run:
+/vis/scene/endOfEventAction accumulate
+#

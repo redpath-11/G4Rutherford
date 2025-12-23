@@ -1,0 +1,52 @@
+#
+#
+#
+/control/verbose 2
+/run/verbose 2
+/tracking/verbose 0
+#
+/run/numberOfThreads 8
+#
+# --> Setup
+#
+/testem/det/setNbOfAbsor  1
+/testem/det/setAbsor   1  G4_Au 0.003 mm # target
+/testem/det/setSizeYZ  5 cm
+#
+# --> Physics
+#
+/testem/phys/addPhysics  rutherford
+#/run/numberOfThreads 1
+#
+# --> Initialization
+#
+/run/initialize
+#/control/execute vis.mac
+#
+#
+# -> Kinematics
+/testem/gun/setDefault
+/gun/particle ion
+# Alpha
+/control/alias  A_HI    4
+/control/alias  Z_HI    2
+/control/alias  Q_HI    2
+/control/alias  KE_u    1.35189
+/control/alias  KE_HI   5.40753 # {KE_u}*{A_HI}
+/gun/ion {Z_HI} {A_HI} {Q_HI}
+/gun/energy {KE_HI} MeV
+#
+# --> Histograms
+#
+/analysis/setFileName g4ruth.root
+#
+#
+/analysis/h1/set 0 200 0. 5.  MeV       #edep in detecor
+/analysis/h1/set 1 360 0. 180. degree   #angular distribution from detector
+#
+/testem/applyAutomaticStepMax true
+#
+/run/printProgress 1000
+/run/beamOn 10000
+
+
